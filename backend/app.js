@@ -4,15 +4,18 @@ import express from 'express'
 import { catchError } from 'vanta-api'
 import exportValidation from './Middlewares/exportValidation.js'
 import authRouter from './Modules/Auth/auth.js'
-
+import path from 'path'
+import imageRouter from './Modules/Image/image.js'
+import isLogin from './Middlewares/isLogin.js'
 const app = express()
 
 app.use(cors())
 app.use(morgan('dev'))
 app.use(express.json())
 app.use(exportValidation)
-
+app.use("/uploads",express.static(path.join(import.meta.dirname, "Uploads")))
 app.use('/api/auth',authRouter)
+app.use('/api/images',isLogin,imageRouter)
 
 
 app.get('/',(req,res,next)=>{
