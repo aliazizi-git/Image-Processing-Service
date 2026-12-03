@@ -82,6 +82,7 @@ const transformSchema = yup.object({
       width: yup.number().positive("crop width must be positive").required("crop width is required"),
       height: yup.number().positive("crop height must be positive").required("crop height is required"),
     })
+    .default(undefined)
     .nullable(),
 });
 

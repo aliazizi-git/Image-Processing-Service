@@ -17,26 +17,36 @@ const useImageStore = create((set) => ({
   setPagination: (pagination) => set({ pagination }),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
 
-  addImage: (newImage) => {
+  addImage: (newImage) =>
     set((state) => ({
-      Images: [newImage, ...state.images],
-    }));
-  },
-  removedImage: (id) => {
-    set((state) => {
-      images: state.filter((item) => item._id !== id);
-    });
-  },
-  setSelectedImage: (image) => set({ selectedImage: image }),
-  updateSelectedImage:(updatedImage)=>
-    set((state)=>({
-        selectedImage:updatedImage,
-        Images:state.images.map((img)=>
-        img._id === updatedImage._id ? updatedImage : img
-        )
+      images: [newImage, ...state.images],
+      pagination: {
+        ...state.pagination,
+        total: state.pagination.total + 1,
+      },
     })),
-  setIsUploading:(isUploading) =>set({isUploading}),
-  setIsUploading:(isProcessing) =>set({isProcessing}),
+
+  removedImage: (id) =>
+    set((state) => ({
+      images: state.images.filter((item) => item._id !== id),
+      pagination: {
+        ...state.pagination,
+        total: Math.max(0, state.pagination.total - 1),
+      },
+    })),
+
+  setSelectedImage: (image) => set({ selectedImage: image }),
+
+  updateSelectedImage: (updatedImage) =>
+    set((state) => ({
+      selectedImage: updatedImage,
+      images: state.images.map((img) =>
+        img._id === updatedImage._id ? updatedImage : img
+      ),
+    })),
+
+  setIsUploading: (isUploading) => set({ isUploading }),
+  setIsProcessing: (isProcessing) => set({ isProcessing }),
 }));
 
-export default useImageStore
+export default useImageStore;

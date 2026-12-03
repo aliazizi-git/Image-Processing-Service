@@ -75,8 +75,15 @@ export const transform = catchAsync(async (req, res, next) => {
 });
 
 export const listImages = catchAsync(async (req, res, next) => {
+  const query = { ...req.query };
+  if (query.search) {
+    query.q = query.search;
+    delete query.search;
+  } else if (query.search === "") {
+    delete query.search;
+  }
   const condition = req.role === "user" ? { userId: req.userId } : {};
-  const features = new ApiFeatures(Image, req.query, req.role)
+  const features = new ApiFeatures(Image, query, req.role)
     .addManualFilters(condition)
     .filter()
     .search(["originalName"])
@@ -113,12 +120,18 @@ export const retrieve = catchAsync(async (req, res, next) => {
   if (download === "true") {
     return res.download(path.resolve(targetPath), image.originalName);
   }
+  const populatedTransformations = image.transformations.map((t) => ({
+    ...t.toObject(),
+    url: `/uploads/processed/${t.fileName}`,
+  }));
   return res.status(200).json({
     success: true,
+    data: {
+      ...image.toObject(),
+      originalUrl: `/uploads/originals/${image.fileName}`,
+      transformations: populatedTransformations,
+    },
     originalUrl: `/uploads/originals/${image.fileName}`,
-    transformation: image.transformations.map((t) => ({
-      ...t.toObject(),
-      url: `/uploads/processed/${t.fileName}`,
-    })),
+    transformation: populatedTransformations,
   });
 });

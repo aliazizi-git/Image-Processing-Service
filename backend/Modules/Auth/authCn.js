@@ -6,7 +6,7 @@ export const login = catchAsync(async(req,res,next)=>{
     const {username , password} = req.body
     const isExist = await User.findOne({
         $or:[
-            {username:otherData.username},{email:otherData.email}
+            {username:username},{email:username}
         ]
     })
     if(!isExist){
